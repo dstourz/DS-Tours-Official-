@@ -1,60 +1,64 @@
-DS TOURS WEBSITE — SETUP GUIDE
-===============================
+DS TOURS PREMIUM WEBSITE — SETUP GUIDE
 
-This package is a static website for GitHub Pages with Supabase for:
-- Google sign-in for the admin (ds0tourz@gmail.com)
-- Customer review submissions saved as PENDING
-- Admin approval/rejection in admin.html
-- Gallery photo uploads from a phone or computer
+WHAT IS INCLUDED
+- Premium responsive website with Home, About, Tour Packages, Vehicle Fleet, Gallery, Reviews and Contact sections.
+- Five guest photos supplied by you are already placed in the Gallery.
+- Prius, Honda SUV and coach photos supplied by you are already placed in the Fleet section.
+- WhatsApp enquiry links use +94 74 087 8918.
+- Admin page (admin.html) supports Google sign-in, review approval/rejection, and uploading/deleting additional gallery photos.
+- Customer reviews stay pending until you approve them.
 
-IMPORTANT: The website files are ready, but the live database/authentication is NOT connected until you complete these setup steps.
+IMPORTANT BEFORE PUBLISHING
+The website can be published as a visual website before backend setup, but online review submission, public live reviews, and admin gallery uploads will not work until Supabase is connected. The starter gallery and vehicle photos are included locally and do not need Supabase.
 
-A. CREATE SUPABASE PROJECT
-1. Sign in to https://supabase.com using ds0tourz@gmail.com.
-2. Create a new project named ds-tours.
-3. Save the database password privately.
-4. In Project Settings > API, copy Project URL and anon/public key.
-5. Paste both into config.js (SUPABASE_URL and SUPABASE_ANON_KEY).
-6. Never use or publish the service_role key.
+1. UPLOAD TO GITHUB
+- Extract this ZIP.
+- Open your ds-tours-official repository.
+- Upload the CONTENTS of this folder into the repository root (not the folder itself).
+- Keep the assets folder and all files together.
+- Commit the upload.
+- In Settings > Pages, select Deploy from a branch, branch main, folder /(root), Save.
+- Wait for the Pages deployment to finish. Your current project URL is https://dstourz.github.io/DS-Tours-Official/ .
 
-B. CREATE DATABASE AND STORAGE
-1. Open Supabase > SQL Editor.
-2. Open supabase-setup.sql from this package.
-3. Copy all SQL and run it.
-4. This creates review and gallery tables, RLS rules, and the public gallery storage bucket.
-5. Admin access is restricted to the Google email ds0tourz@gmail.com.
+2. CONNECT SUPABASE (for reviews and admin photo management)
+- Create a Supabase project at https://supabase.com/ using an account controlled by DS Tours.
+- In Project Settings > API, copy Project URL and anon/public key.
+- Open config.js and replace the two placeholder values. Do not use a service_role key in config.js.
+- In Supabase SQL Editor, run all of supabase-setup.sql.
+- In Authentication > Providers, enable Google.
+- Configure Google OAuth credentials in Google Cloud Console. Add the Supabase callback URL shown in Supabase's Google provider settings to the Google OAuth authorised redirect URIs.
+- In Supabase Authentication > URL Configuration, add this exact site URL to allowed redirect URLs:
+  https://dstourz.github.io/DS-Tours-Official/admin.html
+- Save config.js, upload the changed file to GitHub, and commit.
+- Open the website's Admin login link and sign in using ds0tourz@gmail.com.
 
-C. ENABLE GOOGLE SIGN-IN
-1. In Supabase open Authentication > Sign In / Providers > Google and enable Google.
-2. In Google Cloud Console (https://console.cloud.google.com/) create/select a project.
-3. Configure OAuth consent screen with app name DS Tours.
-4. Create OAuth Client ID > Web application.
-5. Add the Supabase callback URL shown in Supabase's Google provider settings as an Authorized redirect URI.
-6. Copy Google Client ID and Client Secret into Supabase Google provider settings and save.
-7. In Supabase Authentication > URL Configuration, add the final GitHub Pages website URL and admin.html URL to allowed redirect URLs.
-8. Use the same GitHub account/repository publishing URL as the redirectTo origin.
+SECURITY NOTE
+The SQL policies restrict admin actions to the ds0tourz@gmail.com email claim. Keep access to that Google account secure. Never publish a Supabase service-role key.
 
-D. PUBLISH AS A NEW GITHUB PAGES SITE
-1. Sign in to GitHub with the account you want to own the new website.
-2. Create a NEW public repository, e.g. ds-tours-official.
-3. Upload index.html, admin.html, style.css, config.js, app.js and admin.js to the repository root.
-4. Open Settings > Pages > Deploy from a branch > main > /(root) > Save.
-5. Open the published Pages URL. Admin page is /admin.html.
-6. Add the published URL to Supabase Authentication > URL Configuration.
+3. EMAIL ALERT WHEN A REVIEW IS SUBMITTED
+Email notification is included as an Edge Function template but is NOT active until you configure it.
+- Create a Resend account and verify a sender domain (or use a permitted test sender while testing).
+- Deploy supabase/functions/review-notification/index.ts as a Supabase Edge Function named review-notification.
+- Add Edge Function secrets: RESEND_API_KEY and REVIEW_ALERT_TO=ds0tourz@gmail.com.
+- In Supabase Database > Webhooks, create an INSERT webhook for public.reviews and point it to the review-notification Edge Function.
+- Test by submitting a review; an email should arrive at ds0tourz@gmail.com.
+Keep the email provider API key as a server-side secret; never place it in config.js or browser JavaScript.
 
-E. EMAIL NOTIFICATION FOR NEW REVIEWS
-Review submissions are saved as pending. To email ds0tourz@gmail.com automatically, set up a Supabase Database Webhook (or a Database Webhook via Edge Function) for INSERT on public.reviews and connect it to an email-sending service such as Resend. This package does not yet send email notifications because it needs your private Resend API key and an Edge Function secret. Do not put that key in config.js or any public website file. You can still see pending reviews in the admin dashboard.
+4. EASY UPDATES
+- To add guest photos after backend setup: open /admin.html, sign in, choose photos from your phone and tap Upload photos. Uploaded photos are added to the public website gallery.
+- To approve reviews: open /admin.html, tap Approve beside a pending review. Only approved reviews appear publicly.
+- To reject a review: tap Reject.
+- Main package descriptions, fleet descriptions and contact details are currently edited in index.html. A dedicated package/content editor is not yet included in this first version.
 
-F. DAILY USE
-- Admin: open https://YOUR-NEW-SITE/admin.html and sign in with ds0tourz@gmail.com.
-- Reviews: approve/reject pending submissions.
-- Photos: choose photos in the Add gallery photos section; upload from mobile.
-- Public reviews and gallery automatically update after approval/upload.
+5. CURRENT FLEET CONTENT
+- Toyota Prius Hybrid: 1–3 guests, 2–3 bags, dual AC.
+- Honda SUV: displayed as a comfort SUV; no passenger/luggage capacity has been assumed.
+- Luxury Tour Coach: 20–45 guests, full cargo, central AC.
+A family/group van can be added when you send its actual photo and details.
 
-If you want to change the admin email later, update config.js AND the two occurrences in supabase-setup.sql, then rerun the relevant policies.
-
-SECURITY NOTES
-- Only ds0tourz@gmail.com is authorized for admin actions.
-- Public users can submit reviews but cannot publish them.
-- Never share Google OAuth client secret, Supabase service_role key, or Resend API key.
-- Test Google sign-in and review moderation before advertising the new website.
+CONTACT DETAILS USED
+DS Tours
+WhatsApp / Phone: +94 74 087 8918
+Email: ds0tourz@gmail.com
+Based in: Rambukkana, Sri Lanka
+- To manage tour packages after the SQL setup: open /admin.html, sign in, then use Tour Packages to add, edit, hide/show or delete package cards. Changes appear on the public site when the backend is connected.
