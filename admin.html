@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS Tours Admin</title><link rel="stylesheet" href="style.css"></head><body class="admin-page">
+<header class="site-header"><div class="container nav"><a class="logo" href="index.html">DS <span>TOURS</span></a><a href="index.html">View website</a></div></header>
+<main class="container admin-wrap"><p class="eyebrow dark">PRIVATE AREA</p><h1>DS Tours Admin</h1><p class="muted">Sign in with the authorized Google account to manage reviews and gallery photos.</p>
+<section id="login-panel" class="panel"><button id="google-login" class="button">Continue with Google</button><p id="login-status" class="form-status"></p></section>
+<section id="dashboard" hidden>
+<div class="admin-top"><p id="signed-in" class="muted"></p><button id="logout" class="button outline">Sign out</button></div>
+<div class="admin-columns"><section class="panel"><h2>Pending reviews</h2><div id="pending-reviews">Loading…</div></section>
+<section class="panel"><h2>Published reviews</h2><div id="approved-reviews">Loading…</div></section></div>
+<section class="panel"><h2>Add gallery photos</h2><p class="muted">Choose one or more photos. They will be uploaded and shown on the public website.</p><form id="photo-form"><input type="file" id="photo-files" accept="image/*" multiple required><label>Photo caption (optional)<input id="photo-caption" maxlength="120" placeholder="e.g. Ella, Sri Lanka"></label><button class="button" type="submit">Upload photos</button><p id="photo-status" class="form-status"></p></form><div id="admin-gallery" class="gallery-grid"></div></section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script></body></html>

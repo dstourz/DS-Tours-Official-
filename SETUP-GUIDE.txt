@@ -1,0 +1,60 @@
+DS TOURS WEBSITE — SETUP GUIDE
+===============================
+
+This package is a static website for GitHub Pages with Supabase for:
+- Google sign-in for the admin (ds0tourz@gmail.com)
+- Customer review submissions saved as PENDING
+- Admin approval/rejection in admin.html
+- Gallery photo uploads from a phone or computer
+
+IMPORTANT: The website files are ready, but the live database/authentication is NOT connected until you complete these setup steps.
+
+A. CREATE SUPABASE PROJECT
+1. Sign in to https://supabase.com using ds0tourz@gmail.com.
+2. Create a new project named ds-tours.
+3. Save the database password privately.
+4. In Project Settings > API, copy Project URL and anon/public key.
+5. Paste both into config.js (SUPABASE_URL and SUPABASE_ANON_KEY).
+6. Never use or publish the service_role key.
+
+B. CREATE DATABASE AND STORAGE
+1. Open Supabase > SQL Editor.
+2. Open supabase-setup.sql from this package.
+3. Copy all SQL and run it.
+4. This creates review and gallery tables, RLS rules, and the public gallery storage bucket.
+5. Admin access is restricted to the Google email ds0tourz@gmail.com.
+
+C. ENABLE GOOGLE SIGN-IN
+1. In Supabase open Authentication > Sign In / Providers > Google and enable Google.
+2. In Google Cloud Console (https://console.cloud.google.com/) create/select a project.
+3. Configure OAuth consent screen with app name DS Tours.
+4. Create OAuth Client ID > Web application.
+5. Add the Supabase callback URL shown in Supabase's Google provider settings as an Authorized redirect URI.
+6. Copy Google Client ID and Client Secret into Supabase Google provider settings and save.
+7. In Supabase Authentication > URL Configuration, add the final GitHub Pages website URL and admin.html URL to allowed redirect URLs.
+8. Use the same GitHub account/repository publishing URL as the redirectTo origin.
+
+D. PUBLISH AS A NEW GITHUB PAGES SITE
+1. Sign in to GitHub with the account you want to own the new website.
+2. Create a NEW public repository, e.g. ds-tours-official.
+3. Upload index.html, admin.html, style.css, config.js, app.js and admin.js to the repository root.
+4. Open Settings > Pages > Deploy from a branch > main > /(root) > Save.
+5. Open the published Pages URL. Admin page is /admin.html.
+6. Add the published URL to Supabase Authentication > URL Configuration.
+
+E. EMAIL NOTIFICATION FOR NEW REVIEWS
+Review submissions are saved as pending. To email ds0tourz@gmail.com automatically, set up a Supabase Database Webhook (or a Database Webhook via Edge Function) for INSERT on public.reviews and connect it to an email-sending service such as Resend. This package does not yet send email notifications because it needs your private Resend API key and an Edge Function secret. Do not put that key in config.js or any public website file. You can still see pending reviews in the admin dashboard.
+
+F. DAILY USE
+- Admin: open https://YOUR-NEW-SITE/admin.html and sign in with ds0tourz@gmail.com.
+- Reviews: approve/reject pending submissions.
+- Photos: choose photos in the Add gallery photos section; upload from mobile.
+- Public reviews and gallery automatically update after approval/upload.
+
+If you want to change the admin email later, update config.js AND the two occurrences in supabase-setup.sql, then rerun the relevant policies.
+
+SECURITY NOTES
+- Only ds0tourz@gmail.com is authorized for admin actions.
+- Public users can submit reviews but cannot publish them.
+- Never share Google OAuth client secret, Supabase service_role key, or Resend API key.
+- Test Google sign-in and review moderation before advertising the new website.
