@@ -1,7 +1,6 @@
-/* Add your Supabase project details here after creating the project.
-   These are public browser credentials. Never put a service-role key here. */
+// Public browser configuration. Publishable key is intended for frontend use.
 window.DS_CONFIG = {
-  SUPABASE_URL: "PASTE_SUPABASE_PROJECT_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_SUPABASE_ANON_KEY_HERE",
+  SUPABASE_URL: "https://onahmxftizgjbcxisxnj.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_unyZHS4cgMzR0NgJgJtJqQ_7haBmJuD",
   ADMIN_EMAIL: "ds0tourz@gmail.com"
 };

@@ -1,16 +1,25 @@
-const $ = (s) => document.querySelector(s);
-$('#year').textContent = new Date().getFullYear();
-$('#menuToggle').addEventListener('click',()=>$('#mainNav').classList.toggle('show'));
-document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>$('#mainNav').classList.remove('show')));
-const modal=$('#reviewModal');
-$('#openReview').addEventListener('click',()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false')});
-$('#closeReview').addEventListener('click',()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')});
-modal.addEventListener('click',e=>{if(e.target===modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}});
-let db=null;
-if(window.DS_CONFIG && window.DS_CONFIG.SUPABASE_URL.startsWith('https://') && window.supabase){db=window.supabase.createClient(window.DS_CONFIG.SUPABASE_URL,window.DS_CONFIG.SUPABASE_ANON_KEY)}
-async function loadReviews(){if(!db)return;const {data,error}=await db.from('reviews').select('name,country,tour,rating,review,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(6);if(error||!data||!data.length)return;$('#approvedReviews').innerHTML=data.map(r=>`<article class="review-card"><div class="review-stars">${'★'.repeat(r.rating||5)}</div><p>“${escapeHTML(r.review)}”</p><small>${escapeHTML(r.name)}${r.country?' · '+escapeHTML(r.country):''}${r.tour?' · '+escapeHTML(r.tour):''}</small></article>`).join('')}
-function escapeHTML(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('#reviewForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('#reviewStatus');if(!db){status.textContent='Online review submissions are not connected yet. Please contact us on WhatsApp for now.';status.className='form-status error';return}const f=new FormData(e.target);const payload={name:f.get('name').trim(),country:f.get('country').trim(),tour:f.get('tour').trim(),rating:Number(f.get('rating')),review:f.get('review').trim(),status:'pending'};const {error}=await db.from('reviews').insert(payload);if(error){status.textContent='Sorry, your review could not be submitted. Please try again later.';status.className='form-status error';return}status.textContent='Thank you! Your review has been submitted and will appear after approval.';status.className='form-status';e.target.reset()});
-async function loadPackages(){if(!db)return;const {data,error}=await db.from('packages').select('title,category,description,image_url').eq('active',true).order('created_at',{ascending:true});if(error||!data||!data.length)return;const grid=$('.package-grid');grid.innerHTML=data.map((p,i)=>`<article class="package-card"><div class="package-photo" style="background-image:url('${escapeHTML(p.image_url||'')}')"><span>0${i+1} / ${escapeHTML(p.category)}</span></div><div class="package-info"><small>${escapeHTML(p.category)}</small><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.description)}</p><a href="https://wa.me/94740878918?text=${encodeURIComponent('Hi DS Tours, I am interested in '+p.title+'.')}" target="_blank" rel="noopener">Enquire about this tour ↗</a></div></article>`).join('')}
-async function loadExtraGallery(){if(!db)return;const {data,error}=await db.storage.from('gallery').list('',{limit:100,sortBy:{column:'created_at',order:'desc'}});if(error||!data||!data.length)return;const grid=$('.gallery-grid');data.forEach(f=>{const url=db.storage.from('gallery').getPublicUrl(f.name).data.publicUrl;const fig=document.createElement('figure');fig.className='gallery-item';const img=document.createElement('img');img.src=url;img.alt='DS Tours guest gallery photo';const cap=document.createElement('figcaption');cap.textContent='Guest moments';fig.append(img,cap);grid.append(fig)})}
-loadReviews();loadExtraGallery();loadPackages();
+const cfg=window.DS_CONFIG||{};
+const ready=()=>cfg.SUPABASE_URL&&!cfg.SUPABASE_URL.includes("PASTE_")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("PASTE_");
+const sb=ready()?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+document.getElementById('year').textContent=new Date().getFullYear();
+async function loadPublic(){
+ if(!sb)return;
+ const {data:reviews}=await sb.from('reviews').select('name,country,tour,rating,review,created_at').eq('status','approved').order('created_at',{ascending:false});
+ const rbox=document.getElementById('public-reviews');
+ rbox.innerHTML=reviews?.length?reviews.map(r=>`<article class="review"><div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><b>${esc(r.name)}</b> · ${esc(r.country)}<p>${esc(r.review)}</p><small>${esc(r.tour)}</small></article>`).join(''):'<p class="muted">No published reviews yet.</p>';
+ const {data:photos}=await sb.from('gallery').select('image_url,caption').order('created_at',{ascending:false});
+ const gbox=document.getElementById('public-gallery');
+ if(photos?.length)gbox.insertAdjacentHTML('beforeend',photos.map(p=>`<figure><img src="${attr(p.image_url)}" alt="${attr(p.caption||'DS Tours gallery photo')}"><figcaption>${esc(p.caption||'DS Tours')}</figcaption></figure>`).join(''));
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function attr(s=''){return esc(s);}
+const form=document.getElementById('review-form');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const status=document.getElementById('review-status');
+ if(!sb){status.textContent='Website setup is not finished yet. Please try again later.';return;}
+ const f=new FormData(form);const row={name:f.get('name').trim(),country:f.get('country').trim(),tour:f.get('tour').trim(),rating:Number(f.get('rating')),review:f.get('review').trim(),status:'pending'};
+ const {error}=await sb.from('reviews').insert(row);
+ status.textContent=error?'Sorry, the review could not be submitted. Please try again.':'Thank you! Your review was submitted and is waiting for approval.';
+ if(!error)form.reset();
+});
+loadPublic();
